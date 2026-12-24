@@ -1,0 +1,16 @@
+title = "Segredos"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Chave anon do Supabase: pública por desenho, quem protege são as regras de acesso do banco"
+regexTarget = "match"
+regexes = ['''eyJ[\w-]+\.eyJ[\w-]*(?:InJvbGUiOiJhbm9uIi|yb2xlIjoiYW5vbi|cm9sZSI6ImFub24i)[\w-]*\.[\w-]+''']
+
+[[allowlists]]
+description = "Exemplos de comando com chave de mentira"
+condition = "AND"
+paths = ['''src/pages/AdminPage\.jsx''', '''supabase/SETUP_INSTRUCTIONS\.md''']
+regexTarget = "line"
+regexes = ['''curl''', '''Authorization: Bearer''']

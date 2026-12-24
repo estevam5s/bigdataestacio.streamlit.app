@@ -1,0 +1,59 @@
+# Integração contínua.
+#
+# O trabalho acontece em estevam5s. A cada push, o espelho da VPS copia o repositório para sistemas-saas-restaurante
+# (mão única) e é lá que estes testes rodam. Em estevam5s eles aparecem como "skipped", sem gastar minutos da conta.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '30 9 * * 1' # segunda, 6h30 em Brasília: pega dependência que ficou vulnerável
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualidade:
+    name: Testes e compilação
+    if: github.repository_owner == 'sistemas-saas-restaurante'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: true
+      NEXT_TELEMETRY_DISABLED: 1
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: pip install -r requirements.txt pytest pip-audit
+      - name: Testes
+        run: pytest -q
+
+  seguranca:
+    name: Segredos e dependências
+    if: github.repository_owner == 'sistemas-saas-restaurante'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Procurar segredos no histórico
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --no-banner
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Dependências com falha conhecida (só avisa)
+        continue-on-error: true
+        run: pip install -q pip-audit && pip-audit -r requirements.txt

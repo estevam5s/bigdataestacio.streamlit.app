@@ -1,0 +1,17 @@
+[theme]
+primaryColor = "#1f4397"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f5fa"
+textColor = "#111c36"
+borderColor = "#dde3ef"
+baseRadius = "8px"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#f3f5fa"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 20
